@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output & packaged extension
+dist/
+*.vsix
+
+# Tests & caches
+.vscode-test/
+
+# OS & logs
+.DS_Store
+*.log
+npm-debug.log*

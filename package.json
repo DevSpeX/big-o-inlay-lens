@@ -1,0 +1,106 @@
+{
+  "name": "big-o-inlay-lens",
+  "displayName": "Big-O Inlay Lens",
+  "description": "Local, zero-setup heuristic Big-O complexity inlay hints and hover explanations powered by bundled web-tree-sitter WASM.",
+  "version": "0.1.0",
+  "publisher": "FlorianWiedenbein",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DevSpeX/big-o-inlay-lens.git"
+  },
+  "bugs": {
+    "url": "https://github.com/DevSpeX/big-o-inlay-lens/issues"
+  },
+  "homepage": "https://github.com/DevSpeX/big-o-inlay-lens#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:python"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Big-O Inlay Lens",
+      "properties": {
+        "bigOLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable Big-O Inlay Lens analysis."
+        },
+        "bigOLens.showInlayHints": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show inline Big-O complexity hints next to function signatures."
+        },
+        "bigOLens.showHoverDetails": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show detailed Big-O reasoning when hovering over a function signature."
+        },
+        "bigOLens.minComplexity": {
+          "type": "string",
+          "enum": [
+            "O(1)",
+            "O(log n)",
+            "O(n)",
+            "O(n log n)",
+            "O(n²)",
+            "O(n³)",
+            "O(2^n)"
+          ],
+          "default": "O(1)",
+          "description": "Minimum estimated complexity required before displaying an inlay hint."
+        },
+        "bigOLens.maxFileSizeKB": {
+          "type": "number",
+          "default": 200,
+          "minimum": 10,
+          "maximum": 2048,
+          "description": "Skip analysis for files larger than this size (in KB)."
+        },
+        "bigOLens.debounceMs": {
+          "type": "number",
+          "default": 180,
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "Debounce delay in milliseconds before re-analyzing edited files."
+        },
+        "bigOLens.languages.enabled": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "python"
+          ],
+          "description": "Language IDs for which Big-O Inlay Lens is enabled."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "tree-sitter-python": "^0.23.6",
+    "web-tree-sitter": "^0.24.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  }
+}

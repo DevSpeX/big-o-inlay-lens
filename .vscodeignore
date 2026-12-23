@@ -1,0 +1,26 @@
+# Exclude everything except the bundled extension, WASM assets, and manifest files
+src/**
+node_modules/**
+.vscode/**
+.vscode-test/**
+.git/**
+.gitignore
+tsconfig.json
+esbuild.mjs
+Architecture.md
+**/*.ts
+**/*.vsix
+
+# Explicitly keep bundled artifacts and store docs
+!dist/
+!dist/extension.js
+!dist/assets/
+!dist/assets/*.wasm
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+
+# Exclude source maps even after re-including dist/
+dist/**/*.map
+**/*.map
