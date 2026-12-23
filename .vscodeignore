@@ -3,6 +3,7 @@ src/**
 node_modules/**
 .vscode/**
 .vscode-test/**
+.github/**
 .git/**
 .gitignore
 tsconfig.json

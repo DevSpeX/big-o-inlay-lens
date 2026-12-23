@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Verify tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          echo "Tag version: ${TAG_VERSION} | package.json version: ${PKG_VERSION}"
+          if [ "${TAG_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "ERROR: Tag version (${TAG_VERSION}) does not match package.json version (${PKG_VERSION})."
+            exit 1
+          fi
+
+      - name: Package VSIX
+        id: package
+        run: |
+          npm run package
+          VSIX_PATH="$(ls -1 big-o-inlay-lens-*.vsix | head -n 1)"
+          test -n "${VSIX_PATH}"
+          echo "vsix_path=${VSIX_PATH}" >> "${GITHUB_OUTPUT}"
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: big-o-inlay-lens-vsix
+          path: ${{ steps.package.outputs.vsix_path }}
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VSIX_PATH: ${{ steps.package.outputs.vsix_path }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${VSIX_PATH}" \
+            --title "Big-O Inlay Lens ${GITHUB_REF_NAME}" \
+            --generate-notes
+
+      - name: Publish to VS Code Marketplace
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          VSIX_PATH: ${{ steps.package.outputs.vsix_path }}
+        run: |
+          if [ -n "${VSCE_PAT}" ]; then
+            npx vsce publish --packagePath "${VSIX_PATH}" -p "${VSCE_PAT}"
+          else
+            echo "Skipping VS Code Marketplace publish: secret VSCE_PAT is not set."
+          fi
+
+      - name: Publish to Open VSX (optional)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          VSIX_PATH: ${{ steps.package.outputs.vsix_path }}
+        run: |
+          if [ -n "${OVSX_PAT}" ]; then
+            npx -y ovsx publish "${VSIX_PATH}" -p "${OVSX_PAT}"
+          else
+            echo "Skipping Open VSX publish: secret OVSX_PAT is not set."
+          fi
